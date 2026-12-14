@@ -1,0 +1,103 @@
+// =============================================================================
+// Schema Bookworld - Code pour dbdiagram.io
+// Coller ce code sur https://dbdiagram.io/d pour generer le schema visuel
+// =============================================================================
+
+// --- Base de reference (bookworld_reference.db) ---
+
+Table countries {
+  country_code TEXT [pk]
+  country_name TEXT [not null]
+  currency_code TEXT
+  vat_rate REAL
+  region TEXT
+  is_active INTEGER
+}
+
+Table channels {
+  channel_code TEXT [pk]
+  channel_name TEXT [not null]
+  acquisition_cost_gbp REAL
+  channel_group TEXT
+}
+
+Table category_rules {
+  category_name TEXT [pk]
+  margin_rate REAL
+  strategic_flag INTEGER
+}
+
+Table books_scraped {
+  title TEXT [pk]
+  price REAL
+  rating TEXT
+  category TEXT
+  description TEXT
+  upc TEXT
+  availability TEXT
+  nb_reviews INTEGER
+  url TEXT
+  image_url TEXT
+}
+
+// --- Base finale (bookworld_final.db) ---
+
+Table orders_enriched {
+  order_id TEXT [pk]
+  order_date TEXT [not null]
+  book_id TEXT [not null]
+  country_code TEXT [not null]
+  channel_code TEXT [not null]
+  quantity INTEGER [not null]
+  discount_rate REAL [not null]
+  book_name TEXT [not null]
+  price REAL
+  rating TEXT
+  category TEXT
+  description TEXT
+  upc TEXT
+  country_name TEXT
+  currency_code TEXT
+  vat_rate REAL
+  region TEXT
+  channel_name TEXT
+  acquisition_cost_gbp REAL
+  channel_group TEXT
+  margin_rate REAL
+  strategic_flag REAL
+  ca_brut_gbp REAL
+  montant_remise_gbp REAL
+  ca_net_gbp REAL
+  montant_tva_gbp REAL
+  total_ttc_gbp REAL
+  marge_gbp REAL
+  cout_acquisition_total_gbp REAL
+  price_eur REAL
+  ca_brut_eur REAL
+  montant_remise_eur REAL
+  ca_net_eur REAL
+  montant_tva_eur REAL
+  total_ttc_eur REAL
+  marge_eur REAL
+  cout_acquisition_total_eur REAL
+  acquisition_cost_eur REAL
+
+  Note: 'RGPD : customer_first_name et customer_last_name supprimes'
+}
+
+Table sales_by_country {
+  country_code TEXT [pk]
+  country_name TEXT [not null]
+  total_orders INTEGER [not null]
+  total_quantity INTEGER [not null]
+  total_revenue_gbp REAL [not null]
+  total_revenue_eur REAL [not null]
+}
+
+// --- Relations ---
+
+Ref: orders_enriched.country_code > countries.country_code
+Ref: orders_enriched.channel_code > channels.channel_code
+Ref: orders_enriched.book_name > books_scraped.title
+Ref: orders_enriched.category > category_rules.category_name
+Ref: sales_by_country.country_code > countries.country_code
